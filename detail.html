@@ -41,13 +41,13 @@
                     <span class="text-sm font-bold text-gray-700">Status: Tersedia (Tanya Harga / Konsultasi)</span>
                 </div>
 
-                <!-- Ringkasan Ukuran / Daya Terpilih -->
+                <!-- Ringkasan Ukuran / Daya / Baterai Terpilih -->
                 <div class="bg-gray-50 p-4 rounded-xl border flex items-center justify-between">
                     <span id="label-ringkasan-varian" class="text-xs font-bold text-gray-400 uppercase tracking-wider">Ukuran Dipilih</span>
                     <span id="prod-ukuran" class="text-sm font-bold text-gray-900">-</span>
                 </div>
 
-                <!-- Wadah Kotak Terpisah untuk Tiap Ukuran / Daya -->
+                <!-- Wadah Kotak Terpisah untuk Tiap Varian -->
                 <div id="varian-cards" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
 
                 <!-- Bagian Deskripsi Lengkap -->
@@ -84,6 +84,13 @@
 
         function ambilNamaTipeVarian(tipeRaw) {
             const tipe = (tipeRaw || '').trim().toLowerCase();
+            if (tipe === 'baterai' || tipe === 'battery' || tipe === 'accu' || tipe === 'aki') {
+                return {
+                    tunggal: 'Baterai',
+                    dipilih: 'Baterai Dipilih',
+                    waLabel: 'Baterai'
+                };
+            }
             if (tipe === 'daya' || tipe === 'daya listrik' || tipe === 'watt' || tipe === 'listrik') {
                 return {
                     tunggal: 'Daya Listrik',
