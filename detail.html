@@ -33,7 +33,8 @@
                 <div>
                     <span id="prod-brand" class="bg-red-100 text-red-600 text-xs font-bold px-3 py-1 rounded uppercase">Brand</span>
                     <h2 id="prod-name" class="text-2xl sm:text-3xl font-black text-gray-900 mt-2">Nama Produk</h2>
-                    <p id="prod-sku" class="text-xs text-gray-400 font-mono mt-1">SKU: -</p>
+                    <p id="prod-tipe" class="hidden text-lg sm:text-xl font-extrabold text-red-600 tracking-wide uppercase mt-1"></p>
+                    <p id="prod-sku" class="text-xs text-gray-400 font-mono mt-1.5">SKU: -</p>
                 </div>
                 
                 <!-- Kotak Status Ketersediaan -->
@@ -105,14 +106,15 @@
             };
         }
 
-        function perbaruiPesanWa(judulProduk, skuAktif, nilaiAktif, punyaBanyakVarian, waLabel) {
+        function perbaruiPesanWa(judulProduk, tipeMesin, skuAktif, nilaiAktif, punyaBanyakVarian, waLabel) {
             const skuTeks = skuAktif && skuAktif !== '-' ? skuAktif : '-';
+            const infoTipe = tipeMesin ? ` Tipe ${tipeMesin}` : '';
             const infoVarian = punyaBanyakVarian && nilaiAktif && nilaiAktif !== '-' ? ` (${waLabel}: ${nilaiAktif})` : '';
-            const pesanWa = `Halo SinarMasSakti, saya tertarik dengan produk ${judulProduk}${infoVarian} (SKU: ${skuTeks}). Mohon info detail spesifikasi dan harganya.`;
+            const pesanWa = `Halo SinarMasSakti, saya tertarik dengan produk ${judulProduk}${infoTipe}${infoVarian} (SKU: ${skuTeks}). Mohon info detail spesifikasi dan harganya.`;
             document.getElementById('wa-btn').href = `https://wa.me/6285700976558?text=${encodeURIComponent(pesanWa)}`;
         }
 
-        function siapkanVarianUkuran(parsed, defaultImg, defaultSku) {
+        function siapkanVarianUkuran(parsed, defaultImg, defaultSku, tipeMesin) {
             const labelRingkasan = document.getElementById('label-ringkasan-varian');
             const labelUkuran = document.getElementById('prod-ukuran');
             const labelSku = document.getElementById('prod-sku');
@@ -127,7 +129,7 @@
             if (!parsed.ukuran || parsed.ukuran.trim() === '-' || parsed.ukuran.trim() === '') {
                 labelUkuran.innerText = '-';
                 labelSku.innerText = "SKU: " + defaultSku;
-                perbaruiPesanWa(judulProduk, defaultSku, '-', false, istilah.waLabel);
+                perbaruiPesanWa(judulProduk, tipeMesin, defaultSku, '-', false, istilah.waLabel);
                 return;
             }
 
@@ -149,11 +151,11 @@
                 if (daftarGambar[0]) {
                     imgEl.src = normalisasiPathGambar(daftarGambar[0]);
                 }
-                perbaruiPesanWa(judulProduk, skuAwal, ukuranAwal, false, istilah.waLabel);
+                perbaruiPesanWa(judulProduk, tipeMesin, skuAwal, ukuranAwal, false, istilah.waLabel);
                 return;
             }
 
-            perbaruiPesanWa(judulProduk, skuAwal, ukuranAwal, true, istilah.waLabel);
+            perbaruiPesanWa(judulProduk, tipeMesin, skuAwal, ukuranAwal, true, istilah.waLabel);
 
             daftarUkuran.forEach((ukuran, index) => {
                 const card = document.createElement('button');
@@ -188,7 +190,7 @@
                     const gambarPilihan = daftarGambar[index] ? normalisasiPathGambar(daftarGambar[index]) : defaultImg;
                     imgEl.src = gambarPilihan;
 
-                    perbaruiPesanWa(judulProduk, skuVarian, ukuran, true, istilah.waLabel);
+                    perbaruiPesanWa(judulProduk, tipeMesin, skuVarian, ukuran, true, istilah.waLabel);
                 });
 
                 containerKartu.appendChild(card);
@@ -211,14 +213,24 @@
                 if (parsed) {
                     const defaultImg = parsed.image ? normalisasiPathGambar(parsed.image) : 'logo-sinarmassakti.jpeg';
                     const defaultSku = parsed.sku || '-';
+                    const tipeMesin = parsed.tipe && parsed.tipe.trim() !== '-' ? parsed.tipe.trim() : '';
 
-                    document.getElementById('page-title').innerText = (parsed.title || "Produk") + " - SinarMasSakti";
+                    document.getElementById('page-title').innerText = (parsed.title || "Produk") + (tipeMesin ? ` (${tipeMesin})` : "") + " - SinarMasSakti";
                     document.getElementById('prod-img').src = defaultImg;
                     document.getElementById('prod-brand').innerText = parsed.kategori || 'Industrial';
                     document.getElementById('prod-name').innerText = parsed.title || '-';
+
+                    const tipeEl = document.getElementById('prod-tipe');
+                    if (tipeMesin) {
+                        tipeEl.innerText = "Tipe: " + tipeMesin;
+                        tipeEl.classList.remove('hidden');
+                    } else {
+                        tipeEl.classList.add('hidden');
+                    }
+
                     document.getElementById('prod-sku').innerText = "SKU: " + defaultSku;
 
-                    siapkanVarianUkuran(parsed, defaultImg, defaultSku);
+                    siapkanVarianUkuran(parsed, defaultImg, defaultSku, tipeMesin);
                     
                     // Menampilkan isi bodi markdown secara utuh tanpa terpotong
                     document.getElementById('prod-desc').innerText = parsed.deskripsi || 'Tidak ada deskripsi.';
