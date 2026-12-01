@@ -1,5 +1,6 @@
 ---
 title: DCA Heat Gun AQB2000
+tipe: "AQB2000"
 sku: "29426"
 kategori: "tools"
 tipe_varian: "daya"
