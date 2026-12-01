@@ -1,5 +1,6 @@
 ---
 title: DCA Brushless Angle Grinder ADSM04-1OOEM
+tipe: "ADSM04-100EM"
 sku: "30014"
 kategori: "tools"
 tipe_varian: "baterai"
