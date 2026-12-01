@@ -1,5 +1,5 @@
 ---
-title: DCA Crodless Brushless Driver Drill 
+title: DCA Cordless Brushless Driver Drill 
 tipe: "ADJZ1203-E"
 sku: "28984"
 kategori: "tools"
